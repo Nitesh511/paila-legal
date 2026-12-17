@@ -11,3 +11,15 @@ export function dayRange(day: string): [number, number] {
   const [y, m, d] = day.split('-').map(Number);
   return [new Date(y, m - 1, d).getTime(), new Date(y, m - 1, d + 1).getTime()];
 }
+
+/** The day `n` days after `day` (negative goes back). Calendar maths, so daylight saving cannot skip a day. */
+export function addDays(day: string, n: number): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return dayKey(new Date(y, m - 1, d + n));
+}
+
+/** Local noon of a day key, as a Date (safe for labels and weekday maths). */
+export function dayDate(day: string): Date {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d, 12);
+}

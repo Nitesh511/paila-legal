@@ -14,12 +14,13 @@ import {
   getProfile,
   logsForDay,
   saveGoal,
+  stepsBetween,
   upsertDailySteps,
   useDbVersion,
   wipeLocalData,
 } from '@/lib/db';
 import { haptics, playSound } from '@/lib/feedback';
-import { dayKey } from '@/lib/time';
+import { addDays, dayKey, dayRange } from '@/lib/time';
 import { usePalette } from '@/theme/use-palette';
 
 /** Step 3 check: write to the local database and watch it update. Reachable from Profile. */
@@ -97,6 +98,7 @@ export default function DevDbScreen() {
             variant="secondary"
             onPress={() => (upsertDailySteps(today, s.steps + 1000, 'app'), pop())}
           />
+          <Button label="Fill 90 days (Progress)" size="sm" variant="secondary" onPress={() => (fillHistory(today), pop())} />
           <Button
             label="Save test plan"
             size="sm"
@@ -172,4 +174,18 @@ function Stat({ label, value, tone }: { label: string; value: string; tone: 'pri
       </Text>
     </View>
   );
+}
+
+/** Sample history for the Progress charts: steps for the last 90 days (only days without a row) and a weight every 3 days. */
+function fillHistory(today: string) {
+  const have = stepsBetween(addDays(today, -90), today);
+  const startKg = getActiveGoal()?.startWeightKg ?? 80;
+  for (let i = 90; i >= 1; i--) {
+    const day = addDays(today, -i);
+    if (!(day in have)) upsertDailySteps(day, Math.round(3000 + Math.random() * 9000), 'app');
+    if (i % 3 === 0) {
+      const kg = startKg + 1.5 - (90 - i) * 0.035 + (Math.random() - 0.5) * 0.8;
+      addWeight(Math.round(kg * 10) / 10, dayRange(day)[0] + 8 * 3600_000);
+    }
+  }
 }

@@ -6,6 +6,7 @@ export { addCalories, addWater, addWeight, deleteLog, logsForDay, recentWeights 
 export { countUnsynced, wipeLocalData } from './repo/maintenance';
 export { createProfile, getProfile, updateProfile } from './repo/profile';
 export { upsertDailySteps, type StepSourceId } from './repo/steps';
+export { stepsBetween, weightsSince } from './repo/history';
 export { getDaySummary, type DaySummary } from './repo/summary';
 export * from './schema';
 export { useDbVersion } from './use-db-version';
