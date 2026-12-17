@@ -1,0 +1,33 @@
+import { Tabs } from 'expo-router';
+import { ChartLineUpIcon, ClockCounterClockwiseIcon, HouseIcon, PersonSimpleWalkIcon, UserCircleIcon } from 'phosphor-react-native';
+import type { ComponentType } from 'react';
+import type { ColorValue } from 'react-native';
+
+import { useStepSync } from '@/features/health/step-sync';
+import { usePalette } from '@/theme/use-palette';
+
+type IconProps = { color: string; size: number; weight: 'duotone' | 'regular' };
+const icon = (Icon: ComponentType<IconProps>) =>
+  function TabIcon({ color, focused }: { color: ColorValue; focused: boolean }) {
+    return <Icon color={String(color)} size={24} weight={focused ? 'duotone' : 'regular'} />;
+  };
+
+export default function TabsLayout() {
+  const c = usePalette();
+  useStepSync(); // reads steps from Apple Health / Health Connect while the app is open
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: c.primary,
+        tabBarInactiveTintColor: c.muted,
+        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.border },
+      }}>
+      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon(HouseIcon) }} />
+      <Tabs.Screen name="activity" options={{ title: 'Activity', tabBarIcon: icon(PersonSimpleWalkIcon) }} />
+      <Tabs.Screen name="history" options={{ title: 'History', tabBarIcon: icon(ClockCounterClockwiseIcon) }} />
+      <Tabs.Screen name="progress" options={{ title: 'Progress', tabBarIcon: icon(ChartLineUpIcon) }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon(UserCircleIcon) }} />
+    </Tabs>
+  );
+}
