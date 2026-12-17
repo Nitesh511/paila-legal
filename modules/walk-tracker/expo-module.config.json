@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["WalkTrackerModule"]
+  },
+  "android": {
+    "modules": ["com.healthy.walktracker.WalkTrackerModule"]
+  }
+}

@@ -1,6 +1,7 @@
 export { db, sqlite } from './client';
 export { newId, touched } from './ids';
 export { useDatabaseMigrations } from './migrate';
+export { deleteActivity, getActivity, lastActivity, listActivities, saveActivity, type NewActivity, type NewActivityPoint } from './repo/activities';
 export { getActiveGoal, saveGoal } from './repo/goals';
 export { addCalories, addWater, addWeight, deleteLog, logsForDay, recentWeights } from './repo/logs';
 export { countUnsynced, wipeLocalData } from './repo/maintenance';

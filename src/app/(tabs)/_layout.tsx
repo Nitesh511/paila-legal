@@ -4,6 +4,7 @@ import type { ComponentType } from 'react';
 import type { ColorValue } from 'react-native';
 
 import { useStepSync } from '@/features/health/step-sync';
+import { useWalkSync } from '@/features/tracking/walk';
 import { usePalette } from '@/theme/use-palette';
 
 type IconProps = { color: string; size: number; weight: 'duotone' | 'regular' };
@@ -15,6 +16,7 @@ const icon = (Icon: ComponentType<IconProps>) =>
 export default function TabsLayout() {
   const c = usePalette();
   useStepSync(); // reads steps from Apple Health / Health Connect while the app is open
+  useWalkSync(); // mirrors a walk being recorded (also one still running after the app was closed)
   return (
     <Tabs
       screenOptions={{

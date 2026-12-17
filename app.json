@@ -9,7 +9,13 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.healthy.app"
+      "bundleIdentifier": "com.healthy.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Healthy uses your location only while you record a walk, to draw your route and measure distance and pace.",
+        "UIBackgroundModes": [
+          "location"
+        ]
+      }
     },
     "android": {
       "adaptiveIcon": {

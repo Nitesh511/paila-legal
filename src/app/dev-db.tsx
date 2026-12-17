@@ -19,6 +19,7 @@ import {
   useDbVersion,
   wipeLocalData,
 } from '@/lib/db';
+import { discardWalk } from '@/features/tracking/walk';
 import { haptics, playSound } from '@/lib/feedback';
 import { addDays, dayKey, dayRange } from '@/lib/time';
 import { usePalette } from '@/theme/use-palette';
@@ -150,6 +151,7 @@ export default function DevDbScreen() {
               text: 'Delete',
               style: 'destructive',
               onPress: () => {
+                discardWalk(); // a walk being recorded lives in the native recorder, not SQLite
                 wipeLocalData();
                 haptics.warning();
                 router.dismissAll();

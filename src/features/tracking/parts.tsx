@@ -1,0 +1,59 @@
+import { View } from 'react-native';
+
+import { Text, type TextTone } from '@/components/ui';
+import type { Activity } from '@/lib/db';
+import { usePalette } from '@/theme/use-palette';
+
+import { formatDuration, formatKm, formatPace } from './geo';
+
+/** One number with its unit and label (live walk + summary). */
+export function Stat({ label, value, unit, tone = 'default', big }: { label: string; value: string; unit?: string; tone?: TextTone; big?: boolean }) {
+  return (
+    <View className="flex-1 gap-0.5">
+      <Text variant={big ? 'display' : 'h2'} tone={tone} tabular numberOfLines={1} adjustsFontSizeToFit>
+        {value}
+        {unit ? (
+          <Text variant="label" tone="muted">
+            {' '}
+            {unit}
+          </Text>
+        ) : null}
+      </Text>
+      <Text variant="caption" tone="muted">
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+/** Distance, time, pace, kcal of a saved walk in one row. */
+export function WalkStatsRow({ a }: { a: Pick<Activity, 'distanceM' | 'movingSec' | 'avgPaceSKm' | 'kcal'> }) {
+  return (
+    <View className="flex-row gap-3">
+      <Stat label="km" value={formatKm(a.distanceM ?? 0)} tone="energy" />
+      <Stat label="time" value={formatDuration((a.movingSec ?? 0) * 1000)} />
+      <Stat label="pace /km" value={formatPace(a.avgPaceSKm)} />
+      <Stat label="kcal" value={String(a.kcal ?? 0)} />
+    </View>
+  );
+}
+
+/** Green / amber / red dot for the last GPS accuracy. */
+export function GpsSignal({ accuracy }: { accuracy: number | null }) {
+  const c = usePalette();
+  const [color, label] =
+    accuracy == null ? [c.muted, 'Finding GPS…'] : accuracy <= 10 ? [c.success, 'GPS good'] : accuracy <= 25 ? [c.warning, 'GPS fair'] : [c.danger, 'GPS weak'];
+  return (
+    <View className="flex-row items-center gap-1.5">
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />
+      <Text variant="caption" tone="muted">
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+export const walkDate = (t: number) =>
+  new Date(t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) +
+  ' · ' +
+  new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });

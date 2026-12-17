@@ -24,6 +24,7 @@ import {
   getActiveGoal,
   getDaySummary,
   getProfile,
+  lastActivity,
   logsForDay,
   recentWeights,
   useDbVersion,
@@ -128,7 +129,7 @@ export default function HomeScreen() {
           <WeightCard weights={weights} startKg={goal?.startWeightKg} targetKg={goal?.targetWeightKg} onLog={() => setSheet('weight')} />
         </Animated.View>
         <Animated.View entering={enter(5)}>
-          <WalkCard />
+          <WalkCard last={lastActivity()} />
         </Animated.View>
       </Screen>
 
