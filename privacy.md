@@ -22,7 +22,7 @@ Paila is a free app for steps, walks and other workouts, water, food calories an
 - **Your activity:**
   - daily step counts
   - walks, runs, bike rides and hikes you record with GPS (route, distance, time, steps, estimated calories)
-  - timed workouts you record without GPS, such as skipping, swimming, gym, yoga, dance or football (time and estimated calories)
+  - timed workouts you record without GPS, such as skipping, swimming, gym, yoga, dance, football, plank or wall sit (time and estimated calories)
   - water, food calories and weight you log
   - badges you earn
 - **Settings:** reminders, sound and vibration, and the privacy switches below.
