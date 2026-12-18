@@ -4,8 +4,9 @@ import { create } from 'zustand';
 
 import { WalkTracker, type WalkStatus } from '../../../modules/walk-tracker';
 import { getActiveGoal, newId, recentWeights, saveActivity } from '@/lib/db';
+import { distanceUnit, fmtDistance, paceUnit, toPace, useUnits } from '@/lib/units';
 
-import { addFix, bbox, emptyTrack, encodePolyline, formatKm, formatPace, paceSecPerKm, simplify, type Track } from './geo';
+import { addFix, bbox, emptyTrack, encodePolyline, formatPace, paceSecPerKm, simplify, type Track } from './geo';
 
 /**
  * Walk controller. The native recorder (modules/walk-tracker) owns the walk and keeps it on disk;
@@ -99,8 +100,9 @@ export function pollWalk() {
   // notification text (Android): at most every 5 s, it redraws the whole notification
   if (n.status === 'recording' && track !== s.track && Date.now() - lastNotified > 5000) {
     lastNotified = Date.now();
-    const pace = formatPace(paceSecPerKm(track.distanceM, n.activeMs));
-    WalkTracker.setNotificationText(`${formatKm(track.distanceM)} km · ${pace} /km`);
+    const u = useUnits.getState().units;
+    const pace = formatPace(toPace(paceSecPerKm(track.distanceM, n.activeMs), u));
+    WalkTracker.setNotificationText(`${fmtDistance(track.distanceM, u)} ${distanceUnit(u)} · ${pace} ${paceUnit(u)}`);
   }
 }
 

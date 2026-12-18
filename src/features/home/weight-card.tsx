@@ -4,6 +4,7 @@ import { View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 
 import { Button, Card, Text } from '@/components/ui';
+import { fmtWeight, fmtWeightChange, toWeight, useUnit, weightUnit } from '@/lib/units';
 import { usePalette } from '@/theme/use-palette';
 
 type Props = { weights: number[]; startKg?: number; targetKg?: number; onLog: () => void };
@@ -11,6 +12,7 @@ type Props = { weights: number[]; startKg?: number; targetKg?: number; onLog: ()
 /** Latest weight, change since start and a sparkline of recent logs, with the goal as a dashed line. */
 export function WeightCard({ weights, startKg, targetKg, onLog }: Props) {
   const c = usePalette();
+  const u = useUnit();
   const latest = weights.at(-1);
   const change = latest != null && startKg != null ? latest - startKg : null;
   return (
@@ -25,15 +27,15 @@ export function WeightCard({ weights, startKg, targetKg, onLog }: Props) {
       <View className="flex-row items-end gap-4">
         <View>
           <Text variant="h1" tone="weight" tabular>
-            {latest != null ? latest.toFixed(1) : '–'}
+            {latest != null ? toWeight(latest, u).toFixed(1) : '–'}
             <Text variant="label" tone="muted">
               {' '}
-              kg
+              {weightUnit(u)}
             </Text>
           </Text>
           {change != null && (
             <Text variant="caption" tone={change <= 0 ? 'success' : 'muted'} tabular>
-              {change === 0 ? 'Same as start' : `${change < 0 ? '−' : '+'}${Math.abs(change).toFixed(1)} kg since start`}
+              {Math.abs(change) < 0.05 ? 'Same as start' : `${fmtWeightChange(change, u)} since start`}
             </Text>
           )}
         </View>
@@ -43,8 +45,8 @@ export function WeightCard({ weights, startKg, targetKg, onLog }: Props) {
       </View>
       {targetKg != null && (
         <Text variant="caption" tone="muted" tabular>
-          Goal {targetKg.toFixed(1)} kg
-          {latest != null ? ` · ${Math.abs(latest - targetKg).toFixed(1)} kg to go` : ''}
+          Goal {fmtWeight(targetKg, u)}
+          {latest != null ? ` · ${fmtWeight(Math.abs(latest - targetKg), u)} to go` : ''}
         </Text>
       )}
     </Card>

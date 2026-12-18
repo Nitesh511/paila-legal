@@ -80,7 +80,17 @@
             "minSdkVersion": 26
           }
         }
-      ]
+      ],
+      "@maplibre/maplibre-react-native",
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-monochrome.png",
+          "color": "#0FA88F"
+        }
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

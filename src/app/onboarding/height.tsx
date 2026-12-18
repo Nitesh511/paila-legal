@@ -3,10 +3,12 @@ import { View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
-import { RulerPicker } from '@/components/pickers';
+import { HeightRuler } from '@/components/pickers';
 import { Text } from '@/components/ui';
 import { OnboardingFrame } from '@/features/onboarding/frame';
 import { useOnboarding } from '@/features/onboarding/draft';
+import { UnitToggle } from '@/features/settings/units';
+import { fmtHeight, useUnit } from '@/lib/units';
 import { usePalette } from '@/theme/use-palette';
 
 const MIN = 100;
@@ -16,45 +18,28 @@ const MAX = 230;
 export default function HeightScreen() {
   const heightCm = useOnboarding((s) => s.heightCm);
   const set = useOnboarding((s) => s.set);
+  const u = useUnit();
   return (
-    <OnboardingFrame step="height" title="How tall are you?" subtitle="Scroll the ruler. Each tick is 1 cm.">
+    <OnboardingFrame step="height" title="How tall are you?" subtitle={`Scroll the ruler. Each tick is 1 ${u === 'imperial' ? 'inch' : 'cm'}.`}>
       <View className="flex-1 flex-row gap-2 pb-2">
         <View className="flex-1 items-center justify-end">
-          <View className="absolute left-0 right-0 top-2 items-center">
-            <Text variant="statHero" tabular>
-              {heightCm}
-              <Text variant="h2" tone="muted">
-                {' '}
-                cm
+          <View className="absolute left-0 right-0 top-2 z-10 items-center gap-2">
+            <View className="items-center">
+              <Text variant="statHero" tabular>
+                {fmtHeight(heightCm, u)}
               </Text>
-            </Text>
-            <Text variant="caption" tone="muted" tabular>
-              {cmToFeet(heightCm)}
-            </Text>
+              <Text variant="caption" tone="muted" tabular>
+                {fmtHeight(heightCm, u === 'imperial' ? 'metric' : 'imperial')}
+              </Text>
+            </View>
+            <UnitToggle labels={{ metric: 'cm', imperial: 'ft · in' }} />
           </View>
           <GrowingFigure heightCm={heightCm} />
         </View>
-        <RulerPicker
-          orientation="vertical"
-          min={MIN}
-          max={MAX}
-          step={1}
-          value={heightCm}
-          onChange={(v) => set({ heightCm: v })}
-          majorEvery={10}
-          midEvery={5}
-          spacing={12}
-          thickness={110}
-          accessibilityLabel="Height in centimetres"
-        />
+        <HeightRuler valueCm={heightCm} onChangeCm={(cm) => set({ heightCm: cm })} minCm={MIN} maxCm={MAX} />
       </View>
     </OnboardingFrame>
   );
-}
-
-function cmToFeet(cm: number) {
-  const inches = Math.round(cm / 2.54);
-  return `${Math.floor(inches / 12)} ft ${inches % 12} in`;
 }
 
 /** Simple person silhouette that springs taller or shorter with the chosen height. */

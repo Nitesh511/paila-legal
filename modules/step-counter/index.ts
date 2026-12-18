@@ -7,6 +7,8 @@ type StepCounterNative = {
   start(seedDay: string, seedSteps: number): void;
   stop(): void;
   getSteps(days: string[]): Record<string, number>;
+  /** Missing in dev builds made before Step 13. */
+  clearData?(): void;
 };
 
 export const StepCounter = requireOptionalNativeModule<StepCounterNative>('HealthyStepCounter');

@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { Button, Card, PressableScale, Text } from '@/components/ui';
+import { fmtGlass, fmtWater, useUnit } from '@/lib/units';
 import { usePalette } from '@/theme/use-palette';
 
 type Props = { ml: number; goalMl: number; onAdd: () => void; onUndo: () => void };
@@ -13,6 +14,7 @@ const GLASS = 250;
 /** Tap the next empty glass to drink 250 ml; tap the last full one to undo (PDF 8). */
 export function WaterCard({ ml, goalMl, onAdd, onUndo }: Props) {
   const c = usePalette();
+  const u = useUnit();
   const goalGlasses = Math.max(1, Math.round(goalMl / GLASS));
   const full = Math.floor(ml / GLASS);
   const extra = Math.max(0, full - goalGlasses);
@@ -24,7 +26,7 @@ export function WaterCard({ ml, goalMl, onAdd, onUndo }: Props) {
           Water
         </Text>
         <Text variant="h3" tone="water" tabular>
-          {(ml / 1000).toFixed(2)} / {(goalMl / 1000).toFixed(1)} L
+          {u === 'imperial' ? `${fmtWater(ml, u).replace(' fl oz', '')} / ${fmtWater(goalMl, u)}` : `${(ml / 1000).toFixed(2)} / ${(goalMl / 1000).toFixed(1)} L`}
         </Text>
       </View>
       <View className="flex-row flex-wrap gap-2.5">
@@ -39,9 +41,9 @@ export function WaterCard({ ml, goalMl, onAdd, onUndo }: Props) {
       </View>
       <View className="flex-row items-center justify-between">
         <Text variant="caption" tone="muted">
-          {full >= goalGlasses ? `Goal reached${extra ? ` · +${extra} extra` : ''} 💧` : 'Tap a glass to add 250 ml · tap the last full one to undo'}
+          {full >= goalGlasses ? `Goal reached${extra ? ` · +${extra} extra` : ''} 💧` : `Tap a glass to add ${fmtGlass(GLASS, u)} · tap the last full one to undo`}
         </Text>
-        {full >= goalGlasses && <Button label="+250 ml" size="sm" variant="secondary" onPress={onAdd} />}
+        {full >= goalGlasses && <Button label={`+${fmtGlass(GLASS, u)}`} size="sm" variant="secondary" onPress={onAdd} />}
       </View>
     </Card>
   );

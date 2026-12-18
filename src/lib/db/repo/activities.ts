@@ -1,4 +1,4 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq } from 'drizzle-orm';
 
 import { db } from '../client';
 import { touched } from '../ids';
@@ -49,4 +49,14 @@ export function lastActivity(): Activity | undefined {
 /** Soft delete (synced later). The points go when the row is finally removed. */
 export function deleteActivity(id: string): void {
   db.update(activities).set({ deleted: true, ...touched() }).where(eq(activities.id, id)).run();
+}
+
+/** Route points of a walk in recorded order (for the map, splits and elevation). */
+export function getActivityPoints(id: string) {
+  return db
+    .select({ t: activityPoints.recordedAt, lat: activityPoints.lat, lng: activityPoints.lng, alt: activityPoints.altM })
+    .from(activityPoints)
+    .where(eq(activityPoints.activityId, id))
+    .orderBy(asc(activityPoints.seq))
+    .all();
 }

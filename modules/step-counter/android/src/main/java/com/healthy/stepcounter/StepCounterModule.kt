@@ -40,6 +40,12 @@ class StepCounterModule : Module() {
       StepCounterService.stop(context)
     }
 
+    /** Stops counting and deletes every stored day (delete my data). */
+    Function("clearData") {
+      StepCounterService.stop(context)
+      StepStore(context).clearAll()
+    }
+
     /** Steps per day for the given 'YYYY-MM-DD' days. */
     Function("getSteps") { days: List<String> ->
       val store = StepStore(context)

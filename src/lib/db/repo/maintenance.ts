@@ -25,8 +25,31 @@ export function countUnsynced(): Record<keyof typeof SYNCED, number> {
 }
 
 /**
+ * Marks every row as changed, so the next sync pushes everything (used when the phone starts again
+ * with a new cloud user, e.g. after its sign-in was lost).
+ */
+export function markAllDirty() {
+  sqlite.withTransactionSync(() => {
+    for (const name of Object.keys(SYNCED)) sqlite.execSync(`UPDATE ${name} SET dirty = 1;`);
+  });
+}
+
+/** Device-only sync bookkeeping (PDF 6.1): 'supabase_user_id', 'last_pulled_at', 'last_synced_at'. */
+export type SyncKey = 'supabase_user_id' | 'last_pulled_at' | 'last_synced_at';
+
+export function getSyncValue(key: SyncKey): string | null {
+  return db.select().from(s.syncState).where(eq(s.syncState.key, key)).get()?.value ?? null;
+}
+
+export function setSyncValue(key: SyncKey, value: string | null) {
+  if (value == null) db.delete(s.syncState).where(eq(s.syncState.key, key)).run();
+  else db.insert(s.syncState).values({ key, value }).onConflictDoUpdate({ target: s.syncState.key, set: { value } }).run();
+}
+
+/**
  * Deletes every row on this phone ("Delete my data") and the small settings store,
- * so the app behaves like a fresh install (intro shows again). Cloud deletion comes with sync (Step 15).
+ * so the app behaves like a fresh install (intro shows again). The cloud copy is deleted first by
+ * deleteRemoteAccount (src/lib/sync).
  */
 export function wipeLocalData() {
   Storage.clearSync();

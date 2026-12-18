@@ -31,9 +31,14 @@ class StepStore(context: Context) {
     if (steps > stepsFor(day)) prefs.edit().putInt(DAY_PREFIX + day, steps).apply()
   }
 
-  /** Called with every sensor value. Returns today's total. */
-  @Synchronized
-  fun onSensorTotal(total: Float): Int {
+  /**
+   * Called with every sensor value. Returns today's total, or -1 when counting is off (a late
+   * sensor event after stop / delete my data must not write anything back).
+   */
+  fun onSensorTotal(total: Float): Int = synchronized(LOCK) { record(total) }
+
+  private fun record(total: Float): Int {
+    if (!enabled) return -1
     val raw = total.toLong()
     val boot = bootCount()
     val lastRaw = prefs.getLong(KEY_LAST_RAW, -1L)
@@ -61,6 +66,14 @@ class StepStore(context: Context) {
     return todayTotal
   }
 
+  /**
+   * Forgets everything: per-day steps, baseline and the enabled flag (delete my data). Locks on the
+   * shared LOCK, as the service's sensor events use their own StepStore instance.
+   */
+  fun clearAll() {
+    synchronized(LOCK) { prefs.edit().clear().commit() }
+  }
+
   /** Forget the last sensor total, so the next value is a fresh start (used when counting starts again). */
   fun resetBaseline() {
     prefs.edit().remove(KEY_LAST_RAW).remove(KEY_LAST_BOOT).apply()
@@ -81,6 +94,8 @@ class StepStore(context: Context) {
     }
 
   companion object {
+    /** One lock for every StepStore instance (module and service each make their own). */
+    private val LOCK = Any()
     private const val PREFS = "healthy_step_counter"
     private const val KEY_ENABLED = "enabled"
     private const val KEY_LAST_RAW = "last_raw"

@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { StepBars, StreakCalendar, WeightChart } from '@/components/charts';
 import { Card, Chip, Text, type TextTone } from '@/components/ui';
 import { dayDate } from '@/lib/time';
+import { fmtWeight, fmtWeightChange, toWeight, useUnit, weightUnit } from '@/lib/units';
 import { usePalette } from '@/theme/use-palette';
 
 import { projectedGoalTime, stepBars, weightTrend, type StepMap, type StepRange, type WeightPoint } from './stats';
@@ -57,6 +58,7 @@ type SummaryProps = { current: number; best: number; todayDone: boolean; weekAvg
 
 export function SummaryTiles({ current, best, todayDone, weekAvg, weightChange }: SummaryProps) {
   const c = usePalette();
+  const u = useUnit();
   return (
     <View className="gap-3">
       <View className="flex-row gap-3">
@@ -77,7 +79,7 @@ export function SummaryTiles({ current, best, todayDone, weekAvg, weightChange }
         />
         <Tile
           icon={<ScalesIcon color={c.weight} size={22} weight="duotone" />}
-          value={weightChange == null ? '–' : `${signed(weightChange)} kg`}
+          value={weightChange == null ? '–' : fmtWeightChange(weightChange, u)}
           label="Since you started"
           tone="weight"
         />
@@ -155,6 +157,9 @@ type WeightProps = {
 
 export function WeightProgressCard({ points, now, goal }: WeightProps) {
   const c = usePalette();
+  const u = useUnit();
+  const k = toWeight(1, u); // kg → shown unit (the chart draws plain numbers)
+  const disp = (p: WeightPoint): WeightPoint => ({ t: p.t, kg: p.kg * k });
   const [range, setRange] = useState<WeightRange>('3m');
   const [selected, setSelected] = useState<number | null>(null);
 
@@ -192,19 +197,19 @@ export function WeightProgressCard({ points, now, goal }: WeightProps) {
       Math.abs(ahead) < 0.3
         ? { text: 'On plan', tone: 'success' }
         : ahead > 0
-          ? { text: `${ahead.toFixed(1)} kg ahead of plan`, tone: 'success' }
-          : { text: `${(-ahead).toFixed(1)} kg behind plan`, tone: 'warning' };
+          ? { text: `${fmtWeight(ahead, u)} ahead of plan`, tone: 'success' }
+          : { text: `${fmtWeight(-ahead, u)} behind plan`, tone: 'warning' };
   }
 
   let readout: string;
   let sub: string;
   if (sel) {
-    readout = `${sel.kg.toFixed(1)} kg`;
+    readout = fmtWeight(sel.kg, u);
     sub = new Date(sel.t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   } else if (last) {
-    readout = `${last.kg.toFixed(1)} kg`;
+    readout = fmtWeight(last.kg, u);
     sub = trend
-      ? `Trend ${signed(trend.kgPerWeek, 2)} kg/week${goalT != null ? ` · goal around ${fmtDate(goalT, true)}` : ''}`
+      ? `Trend ${signed(trend.kgPerWeek * k, 2)} ${weightUnit(u)}/week${goalT != null ? ` · goal around ${fmtDate(goalT, true)}` : ''}`
       : 'Log on a few different days to see your trend';
   } else {
     readout = '–';
@@ -247,11 +252,11 @@ export function WeightProgressCard({ points, now, goal }: WeightProps) {
       {points.length > 0 ? (
         <WeightChart
           key={range}
-          points={shown}
+          points={shown.map(disp)}
           domain={[start, end]}
-          targetKg={goal?.targetKg}
-          plan={goal ? [{ t: goal.startT, kg: goal.startKg }, { t: goal.targetT, kg: goal.targetKg }] : undefined}
-          trend={trendLine}
+          targetKg={goal ? goal.targetKg * k : undefined}
+          plan={goal ? [disp({ t: goal.startT, kg: goal.startKg }), disp({ t: goal.targetT, kg: goal.targetKg })] : undefined}
+          trend={trendLine?.map(disp) as [WeightPoint, WeightPoint] | undefined}
           selected={selected}
           onSelect={setSelected}
         />

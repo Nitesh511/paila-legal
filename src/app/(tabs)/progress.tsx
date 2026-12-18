@@ -53,7 +53,7 @@ export default function ProgressScreen() {
           best={st.best}
           todayDone={st.todayDone}
           weekAvg={weekAvg}
-          weightChange={lastKg != null && goal ? lastKg - goal.startWeightKg : null}
+          weightChange={lastKg != null && points.length ? lastKg - points[0].kg : null}
         />
       </Animated.View>
       <Animated.View entering={enter(2)}>

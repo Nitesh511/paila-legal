@@ -8,7 +8,8 @@ import { BmiGauge, CountUp, ProgressRing, WaterGlasses, WeightProjection } from 
 import { Button, Card, Screen, Text } from '@/components/ui';
 import { useOnboarding } from '@/features/onboarding/draft';
 import { buildPlan, type BmiCategory, type Plan } from '@/features/plan/engine';
-import { addWeight, getProfile, saveGoal, updateProfile } from '@/lib/db';
+import { addWeight, getProfile, recentWeights, saveGoal, updateProfile } from '@/lib/db';
+import { fmtGlass, fmtWater, fmtWeight, useUnit, useUnits } from '@/lib/units';
 import { haptics, playSound } from '@/lib/feedback';
 import { dayKey } from '@/lib/time';
 import { usePalette } from '@/theme/use-palette';
@@ -23,6 +24,7 @@ export default function PlanScreen() {
   const c = usePalette();
   const reduced = useReducedMotion();
   const d = useOnboarding();
+  const u = useUnit();
   const [today] = useState(() => new Date());
 
   const plan =
@@ -55,7 +57,7 @@ export default function PlanScreen() {
   const goalLine =
     plan.direction === 'maintain'
       ? 'Keep your weight steady and feel great'
-      : `${plan.direction === 'lose' ? 'Lose' : 'Gain'} ${plan.weeklyRateKg.toFixed(2)} kg a week for ${plan.weeks} weeks`;
+      : `${plan.direction === 'lose' ? 'Lose' : 'Gain'} ${fmtWeight(plan.weeklyRateKg, u, 2)} a week for ${plan.weeks} weeks`;
 
   return (
     <Screen>
@@ -103,12 +105,12 @@ export default function PlanScreen() {
           title="Water a day"
           right={
             <Text variant="h2" tone="water" tabular>
-              {(plan.dailyWaterMl / 1000).toFixed(2).replace(/0$/, '')} L
+              {fmtWater(plan.dailyWaterMl, u)}
             </Text>
           }>
           <WaterGlasses count={plan.waterGlasses} delay={T.water + 200} />
           <Text variant="caption" tone="muted">
-            {plan.waterGlasses} glasses of 250 ml
+            {plan.waterGlasses} glasses of {fmtGlass(250, u)}
           </Text>
         </StatCard>
       </Animated.View>
@@ -162,7 +164,8 @@ function savePlan(d: ReturnType<typeof useOnboarding.getState>, plan: Plan, toda
     birthDate: dayKey(birth),
     heightCm: d.heightCm,
     activityLevel: d.activity ?? undefined,
-    onboardedAt: Date.now(),
+    units: useUnits.getState().units,
+    onboardedAt: p.onboardedAt ?? Date.now(),
   });
   saveGoal({
     startWeightKg: d.weightKg,
@@ -173,11 +176,19 @@ function savePlan(d: ReturnType<typeof useOnboarding.getState>, plan: Plan, toda
     dailyWaterMl: plan.dailyWaterMl,
     dailySteps: plan.dailySteps,
   });
-  addWeight(d.weightKg);
+  // Editing the plan later (Profile) must not add a duplicate weigh-in
+  const latest = recentWeights(1)[0];
+  if (!latest || Math.abs(latest.weightKg - d.weightKg) >= 0.05) addWeight(d.weightKg);
   d.reset();
   haptics.success();
-  router.dismissAll();
-  router.replace('/(tabs)');
+  if (p.onboardedAt) {
+    // "Edit my plan": the tabs are still mounted under the onboarding stack, so go back to them
+    // (replace would stack a second Tabs navigator on top).
+    router.dismissTo('/(tabs)');
+  } else {
+    router.dismissAll();
+    router.replace('/(tabs)');
+  }
 }
 
 function StatCard({ icon, title, right, children }: { icon: ReactNode; title: string; right?: ReactNode; children: ReactNode }) {

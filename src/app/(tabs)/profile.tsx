@@ -1,19 +1,27 @@
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { PencilSimpleIcon } from 'phosphor-react-native';
 import { View } from 'react-native';
 
 import { Avatar } from '@/components/avatar/avatar';
 import { Button, Card, Screen, Text } from '@/components/ui';
-import { getProfile, useDbVersion } from '@/lib/db';
+import { DataSection, PlanSection, RemindersSection, SettingsSection, StepsSection, SyncSection } from '@/features/settings/sections';
+import { getActiveGoal, getDaySummary, getProfile, recentWeights, useDbVersion } from '@/lib/db';
+import { useToday } from '@/lib/use-today';
 import { usePalette } from '@/theme/use-palette';
 
 const THEME_NAME = { football: 'Football', anime: 'Anime', classic: 'Classic' } as const;
 
+/** Profile tab (PDF 8): player, plan, step source, units, reminders, export and delete my data. */
 export default function ProfileScreen() {
   'use no memo'; // reads SQLite during render: the compiler must not cache those reads (see useDbVersion)
   const c = usePalette();
-  useDbVersion(['profiles']);
+  useDbVersion();
+  const today = useToday();
   const profile = getProfile();
+  const goal = getActiveGoal();
+  const latestKg = recentWeights(1)[0]?.weightKg;
+  const stepsToday = getDaySummary(today).steps;
 
   return (
     <Screen>
@@ -36,16 +44,27 @@ export default function ProfileScreen() {
         />
       </Card>
 
-      <Card className="gap-2">
-        <Text variant="overline" tone="primary">
-          Steps 13–16 · Coming later
-        </Text>
-        <Text tone="muted">Settings, reminders, Sync now and Move to new phone.</Text>
-      </Card>
+      <PlanSection profile={profile} goal={goal} latestKg={latestKg} />
+      <StepsSection stepsToday={stepsToday} />
+      <SettingsSection />
+      <RemindersSection />
+      <SyncSection />
+      <DataSection />
 
-      <Button label="Local database test" variant="secondary" fullWidth onPress={() => router.push('/dev-db')} />
-      <Button label="Design system demo" variant="secondary" fullWidth onPress={() => router.push('/design')} />
-      <Button label="Replay first launch" variant="ghost" fullWidth onPress={() => router.push('/intro')} />
+      {__DEV__ && (
+        <Card className="gap-2">
+          <Text variant="overline" tone="muted">
+            Developer
+          </Text>
+          <Button label="Local database test" variant="secondary" size="md" fullWidth onPress={() => router.push('/dev-db')} />
+          <Button label="Design system demo" variant="secondary" size="md" fullWidth onPress={() => router.push('/design')} />
+          <Button label="Replay first launch" variant="ghost" size="md" fullWidth onPress={() => router.push('/intro')} />
+        </Card>
+      )}
+
+      <Text variant="caption" tone="muted" className="text-center">
+        Healthy {Constants.expoConfig?.version ?? ''}
+      </Text>
     </Screen>
   );
 }

@@ -64,6 +64,7 @@ class StepCounterService : Service(), SensorEventListener {
 
   override fun onSensorChanged(event: SensorEvent) {
     val today = store.onSensorTotal(event.values[0])
+    if (today < 0) return // counting was switched off; the service is on its way down
     val now = SystemClock.elapsedRealtime()
     if (today != lastNotified && now - lastNotifiedAt > NOTIFY_GAP_MS) {
       lastNotified = today

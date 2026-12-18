@@ -8,6 +8,7 @@ import { OnboardingFrame } from '@/features/onboarding/frame';
 import { useOnboarding } from '@/features/onboarding/draft';
 import { MAX_GAIN_PER_WEEK, MAX_LOSS_PER_WEEK, paceFor } from '@/features/plan/pace';
 import { haptics } from '@/lib/feedback';
+import { fmtWeight, useUnit } from '@/lib/units';
 import { usePalette } from '@/theme/use-palette';
 
 const weekLabel = (v: number) => `${v}w`;
@@ -15,6 +16,7 @@ const weekLabel = (v: number) => `${v}w`;
 /** 6 · Timeline: weeks on a ruler with month markers; turns red when the pace is unsafe (PDF 5 + 8). */
 export default function TimelineScreen() {
   const c = usePalette();
+  const u = useUnit();
   const { weightKg, targetKg, weeks, set } = useOnboarding();
   const target = targetKg ?? weightKg;
   const pace = paceFor(weightKg, target, weeks);
@@ -45,7 +47,7 @@ export default function TimelineScreen() {
             <View className="flex-row items-center gap-3">
               <WarningIcon color={c.danger} size={22} weight="fill" />
               <Text variant="caption" tone="muted" className="flex-1">
-                {verb} {pace.perWeek.toFixed(2)} kg a week is too fast. We recommend at most {limit} kg a week.
+                {verb} {fmtWeight(pace.perWeek, u, 2)} a week is too fast. We recommend at most {fmtWeight(limit, u, u === 'imperial' ? 1 : 2)} a week.
               </Text>
             </View>
             <Button label={`Use a safe date (${pace.suggestedWeeks} weeks)`} size="sm" variant="secondary" onPress={() => set({ weeks: Math.min(104, pace.suggestedWeeks) })} />
@@ -72,7 +74,7 @@ export default function TimelineScreen() {
             <View className="rounded-full bg-surface-2 px-4 py-1.5">
               <Text variant="label" tone={pace.safe ? 'success' : 'danger'} tabular>
                 {pace.direction === 'lose' ? '−' : '+'}
-                {pace.perWeek.toFixed(2)} kg / week {pace.safe ? '· safe pace' : '· too fast'}
+                {fmtWeight(pace.perWeek, u, 2)} / week {pace.safe ? '· safe pace' : '· too fast'}
               </Text>
             </View>
           )}

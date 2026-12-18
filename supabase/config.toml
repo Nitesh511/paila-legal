@@ -1,0 +1,14 @@
+# Supabase CLI settings for local development (`npx supabase start`) and `npx supabase db push`.
+# Only the settings Healthy relies on; everything else uses the CLI defaults.
+project_id = "healthy"
+
+[db]
+major_version = 17
+
+[auth]
+# Guests sign in anonymously on their first Sync (PDF 4). No email, phone or password.
+enable_anonymous_sign_ins = true
+
+[auth.rate_limit]
+# Anonymous sign-ins per hour per IP (abuse guard, PDF 10.3).
+anonymous_users = 30

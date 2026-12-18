@@ -229,3 +229,61 @@ export function bbox(pts: { lat: number; lng: number }[]): [number, number, numb
   }
   return [a, b, c, d];
 }
+
+type TimedPt = { t: number; lat: number; lng: number };
+
+/**
+ * Time per kilometre from saved route points. Same rules as the live stats: a step faster than
+ * MAX_SPEED_MPS is a gap (pause, GPS jump) and adds no distance; a step counts at most MAX_GAP_MS.
+ * `unitM` is the split length (1000 = km, 1609.344 = mile); `km` is the fraction of one split (1 = full).
+ * The last entry is the part after the last full split (`km` < 1), if any is longer than 50 m.
+ */
+export function splits(pts: TimedPt[], unitM = 1000): { index: number; km: number; sec: number }[] {
+  const out: { index: number; km: number; sec: number }[] = [];
+  let dist = 0;
+  let time = 0;
+  let splitStartTime = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const dt = pts[i].t - pts[i - 1].t;
+    if (dt <= 0) continue;
+    const d = haversine(pts[i - 1], pts[i]);
+    if (d / (dt / 1000) > MAX_SPEED_MPS) continue;
+    const stepMs = Math.min(dt, MAX_GAP_MS);
+    // a step can cross one or more whole-km marks: interpolate the time at each
+    let covered = 0;
+    while (dist + (d - covered) >= (out.length + 1) * unitM) {
+      const need = (out.length + 1) * unitM - dist;
+      const at = time + (stepMs * (covered + need)) / d;
+      out.push({ index: out.length + 1, km: 1, sec: (at - splitStartTime) / 1000 });
+      splitStartTime = at;
+      dist += need;
+      covered += need;
+    }
+    dist += d - covered;
+    time += stepMs;
+  }
+  const rest = dist - out.length * unitM;
+  if (rest > 50) out.push({ index: out.length + 1, km: rest / unitM, sec: (time - splitStartTime) / 1000 });
+  return out;
+}
+
+/** [distance m, altitude m] pairs for the elevation chart, lightly smoothed. Null without altitude data. */
+export function elevationProfile(pts: (TimedPt & { alt: number | null })[]): [number, number][] | null {
+  const withAlt = pts.filter((p) => p.alt != null);
+  if (withAlt.length < 10) return null;
+  const raw: [number, number][] = [];
+  let dist = 0;
+  for (let i = 0; i < withAlt.length; i++) {
+    if (i) {
+      const dt = withAlt[i].t - withAlt[i - 1].t;
+      const d = haversine(withAlt[i - 1], withAlt[i]);
+      if (dt > 0 && d / (dt / 1000) <= MAX_SPEED_MPS) dist += d;
+    }
+    raw.push([dist, withAlt[i].alt!]);
+  }
+  const k = 3; // moving average over 7 points
+  return raw.map(([x], i) => {
+    const win = raw.slice(Math.max(0, i - k), i + k + 1);
+    return [x, win.reduce((s, p) => s + p[1], 0) / win.length];
+  });
+}

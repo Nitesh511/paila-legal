@@ -10,6 +10,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Text } from '@/components/ui';
 import { useDatabaseMigrations } from '@/lib/db';
+import { initNotifications } from '@/features/reminders/reminders';
 import { initSounds } from '@/lib/feedback';
 import { palette } from '@/theme/tokens';
 import { fontFiles } from '@/theme/typography';
@@ -32,6 +33,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     initSounds();
+    initNotifications();
   }, []);
 
   useEffect(() => {

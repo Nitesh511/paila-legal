@@ -6,16 +6,24 @@ import { usePalette } from '@/theme/use-palette';
 
 type Pt = { lat: number; lng: number };
 
-type Props = { points: Pt[]; height?: number; /** Shows the current-position dot. */ live?: boolean };
+type Props = {
+  points: Pt[];
+  height?: number;
+  /** Shows the current-position dot. */
+  live?: boolean;
+  /** List thumbnails: less padding, thinner line, smaller dots. */
+  compact?: boolean;
+};
 
 const MIN_SPAN_M = 80; // a few metres of route still fills a sensible area
 const M_PER_DEG = 111_320;
 
-/** The route as a line, north up, scaled to fit (no map tiles: Mapbox comes in Step 12). */
-export function RouteTrace({ points, height = 200, live }: Props) {
+/** The route as a line, north up, scaled to fit. No tiles: used live, for list thumbnails and as the offline map fallback. */
+export function RouteTrace({ points, height = 200, live, compact }: Props) {
   const c = usePalette();
   const [w, setW] = useState(0);
-  const pad = 18;
+  const pad = compact ? 8 : 18;
+  const [lineW, dotR] = compact ? [3, 3.5] : [5, 6];
 
   let poly = '';
   let first: [number, number] | null = null;
@@ -39,7 +47,7 @@ export function RouteTrace({ points, height = 200, live }: Props) {
   }
 
   return (
-    <View style={{ height, borderRadius: 16, overflow: 'hidden' }} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
+    <View style={{ height, borderRadius: compact ? 12 : 16, overflow: 'hidden' }} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
       {w > 0 && (
         <Svg width={w} height={height}>
           <Defs>
@@ -52,15 +60,15 @@ export function RouteTrace({ points, height = 200, live }: Props) {
           <Rect x={0} y={0} width={w} height={height} fill="url(#grid)" opacity={0.6} />
           {points.length > 1 && (
             <>
-              <Polyline points={poly} stroke={c.surface} strokeWidth={9} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-              <Polyline points={poly} stroke={c.energy} strokeWidth={5} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+              <Polyline points={poly} stroke={c.surface} strokeWidth={lineW + 4} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+              <Polyline points={poly} stroke={c.energy} strokeWidth={lineW} fill="none" strokeLinejoin="round" strokeLinecap="round" />
             </>
           )}
-          {first && <Circle cx={first[0]} cy={first[1]} r={6} fill={c.success} stroke={c.surface} strokeWidth={2.5} />}
+          {first && <Circle cx={first[0]} cy={first[1]} r={dotR} fill={c.success} stroke={c.surface} strokeWidth={compact ? 1.5 : 2.5} />}
           {last && points.length > 1 && (
             <>
               {live && <Circle cx={last[0]} cy={last[1]} r={14} fill={c.water} opacity={0.2} />}
-              <Circle cx={last[0]} cy={last[1]} r={7} fill={live ? c.water : c.danger} stroke={c.surface} strokeWidth={2.5} />
+              <Circle cx={last[0]} cy={last[1]} r={dotR + 1} fill={live ? c.water : c.danger} stroke={c.surface} strokeWidth={compact ? 1.5 : 2.5} />
             </>
           )}
         </Svg>

@@ -1,4 +1,5 @@
 import { PauseIcon, PersonSimpleWalkIcon, PlayIcon, WarningCircleIcon } from 'phosphor-react-native';
+import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, useReducedMotion } from 'react-native-reanimated';
@@ -7,7 +8,7 @@ import { RouteTrace } from '@/components/charts/route-trace';
 import { Button, Card, PressableScale, Screen, Text } from '@/components/ui';
 import { Pulse } from '@/features/intro/parallax';
 import { Countdown } from '@/features/tracking/countdown';
-import { decodePolyline, formatDuration, formatKm, formatPace, paceSecPerKm } from '@/features/tracking/geo';
+import { decodePolyline, formatDuration, formatPace, paceSecPerKm } from '@/features/tracking/geo';
 import { HoldToStop } from '@/features/tracking/hold-button';
 import { GpsSignal, Stat, WalkStatsRow, walkDate } from '@/features/tracking/parts';
 import {
@@ -26,6 +27,7 @@ import {
 } from '@/features/tracking/walk';
 import { lastActivity, useDbVersion } from '@/lib/db';
 import { haptics, playSound } from '@/lib/feedback';
+import { distanceUnit, elevationUnit, fmtDistance, paceUnit, toElevation, toPace, useUnit } from '@/lib/units';
 import { usePalette } from '@/theme/use-palette';
 
 /** Activity tab (PDF 8): Start → 3-2-1 → live stats + route → hold to stop → save. */
@@ -121,18 +123,20 @@ function ReadyToWalk({ onGo }: { onGo: () => void }) {
       )}
 
       {last ? (
-        <Card className="gap-3">
-          <View className="flex-row items-center justify-between">
-            <Text variant="label" tone="muted">
-              Last walk
-            </Text>
-            <Text variant="caption" tone="muted">
-              {walkDate(last.startedAt)}
-            </Text>
-          </View>
-          {route.length > 1 && <RouteTrace points={route} height={130} />}
-          <WalkStatsRow a={last} />
-        </Card>
+        <PressableScale accessibilityRole="button" accessibilityLabel="Open last walk" onPress={() => router.push(`/history/${last.id}`)}>
+          <Card className="gap-3">
+            <View className="flex-row items-center justify-between">
+              <Text variant="label" tone="muted">
+                Last walk
+              </Text>
+              <Text variant="caption" tone="muted">
+                {walkDate(last.startedAt)}
+              </Text>
+            </View>
+            {route.length > 1 && <RouteTrace points={route} height={130} />}
+            <WalkStatsRow a={last} />
+          </Card>
+        </PressableScale>
       ) : (
         <Text variant="caption" tone="muted" className="text-center">
           Your walks will show here.
@@ -152,6 +156,7 @@ const ERRORS: Record<string, string> = {
 
 function LiveWalk() {
   const c = usePalette();
+  const u = useUnit();
   const w = useWalk();
   const paused = w.status === 'paused';
   const pace = paceSecPerKm(w.track.distanceM, w.activeMs);
@@ -178,8 +183,8 @@ function LiveWalk() {
 
       <Card className="gap-4">
         <View className="flex-row gap-3">
-          <Stat label="Distance" value={formatKm(w.track.distanceM)} unit="km" tone="energy" big />
-          <Stat label="Pace" value={formatPace(pace)} unit="/km" big />
+          <Stat label="Distance" value={fmtDistance(w.track.distanceM, u)} unit={distanceUnit(u)} tone="energy" big />
+          <Stat label="Pace" value={formatPace(toPace(pace, u))} unit={paceUnit(u)} big />
         </View>
         <View className="flex-row gap-3">
           <Stat label="Steps" value={w.steps ? w.steps.toLocaleString() : '–'} tone="primary" />
@@ -226,14 +231,16 @@ function LiveWalk() {
 /* ---------- summary ---------- */
 
 function WalkSummary() {
+  const u = useUnit();
   const w = useWalk();
   const sum = walkSummary(w);
   const noRoute = w.track.kept.length < 2;
 
   function save() {
-    saveWalk();
+    const id = saveWalk();
     haptics.success();
     playSound('success');
+    if (id) router.push(`/history/${id}`);
   }
 
   function discard() {
@@ -267,17 +274,17 @@ function WalkSummary() {
       )}
       <Card className="gap-4">
         <View className="flex-row gap-3">
-          <Stat label="Distance" value={formatKm(sum.distanceM)} unit="km" tone="energy" big />
+          <Stat label="Distance" value={fmtDistance(sum.distanceM, u)} unit={distanceUnit(u)} tone="energy" big />
           <Stat label="Time" value={formatDuration(sum.movingSec * 1000)} big />
         </View>
         <View className="flex-row gap-3">
-          <Stat label="Pace /km" value={formatPace(sum.avgPaceSKm)} />
+          <Stat label={`Pace ${paceUnit(u)}`} value={formatPace(toPace(sum.avgPaceSKm, u))} />
           <Stat label="Steps" value={sum.steps ? sum.steps.toLocaleString() : '–'} tone="primary" />
           <Stat label="kcal" value={String(sum.kcal)} />
         </View>
         {sum.elevGainM > 0 && (
           <Text variant="caption" tone="muted">
-            Climbed {sum.elevGainM} m
+            Climbed {Math.round(toElevation(sum.elevGainM, u))} {elevationUnit(u)}
           </Text>
         )}
       </Card>

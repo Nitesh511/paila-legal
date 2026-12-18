@@ -4,6 +4,7 @@ import Animated, { Easing, useAnimatedProps, useReducedMotion, useSharedValue, w
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { Text } from '@/components/ui';
+import { fmtWeight, useUnit } from '@/lib/units';
 import { usePalette } from '@/theme/use-palette';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -13,6 +14,7 @@ type Props = { startKg: number; targetKg: number; targetDate: string; delay?: nu
 /** Weight line from today to the goal date that draws itself (PDF 8 plan reveal). */
 export function WeightProjection({ startKg, targetKg, targetDate, delay = 0, height = 120 }: Props) {
   const c = usePalette();
+  const u = useUnit();
   const reduced = useReducedMotion();
   const [w, setW] = useState(0);
   const t = useSharedValue(reduced ? 1 : 0);
@@ -51,7 +53,7 @@ export function WeightProjection({ startKg, targetKg, targetDate, delay = 0, hei
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <View>
           <Text variant="bodyStrong" tabular>
-            {startKg.toFixed(1)} kg
+            {fmtWeight(startKg, u)}
           </Text>
           <Text variant="caption" tone="muted">
             Today
@@ -59,7 +61,7 @@ export function WeightProjection({ startKg, targetKg, targetDate, delay = 0, hei
         </View>
         <View style={{ alignItems: 'flex-end' }}>
           <Text variant="bodyStrong" tone="weight" tabular>
-            {targetKg.toFixed(1)} kg
+            {fmtWeight(targetKg, u)}
           </Text>
           <Text variant="caption" tone="muted">
             {end}
