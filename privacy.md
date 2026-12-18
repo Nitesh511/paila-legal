@@ -6,7 +6,7 @@ title: Privacy policy – Healthy
 
 *Last updated: 18 December 2026*
 
-Healthy is a free app for steps, walks, water, food calories and weight. It has no sign-up and no login, and it shows no ads. This page explains what the app keeps and where.
+Healthy is a free app for steps, walks and other workouts, water, food calories and weight. It has no sign-up and no login, and it shows no ads. This page explains what the app keeps and where.
 
 ## The short version
 
@@ -21,7 +21,8 @@ Healthy is a free app for steps, walks, water, food calories and weight. It has 
 - **Your plan:** your answers to the setup questions (sex, birth date, height, weight, target weight and date, activity level) and the targets worked out from them.
 - **Your activity:**
   - daily step counts
-  - walks you record (route, distance, time, steps, estimated calories)
+  - walks, runs, bike rides and hikes you record with GPS (route, distance, time, steps, estimated calories)
+  - timed workouts you record without GPS, such as skipping, swimming, gym, yoga, dance or football (time and estimated calories)
   - water, food calories and weight you log
   - badges you earn
 - **Settings:** reminders, sound and vibration, and the privacy switches below.
@@ -29,9 +30,22 @@ Healthy is a free app for steps, walks, water, food calories and weight. It has 
 ## Where the data comes from
 
 - **Steps.** By default, the phone's own step sensor counts your steps. On Android, a notification shows while counting. If you choose, the app can instead read your step count from Apple Health or Health Connect. It only reads steps and never writes anything there.
-- **Location.** Only while you are recording a walk that you started. The app asks for "while using the app" access, and never for access all the time. When no walk is being recorded, the app does not use your location.
+- **Location.** The app asks for "while using the app" access, and never for access all the time. It uses your location only:
+  - while you record a walk, run, ride or hike that you started (with the screen locked too, shown by a notification on Android and the location indicator on iPhone), and
+  - while the Activity start screen is open, so the GPS is ready when you tap Start. This stops a few seconds after you leave that screen and is never saved.
+
+  Timed workouts (skipping, swimming, gym and the like) do not use location. When none of the above is happening, the app does not use your location.
 - **Camera and photos.** Only when you choose to take or pick a profile photo, or to scan a move code. The photo is shrunk to a small picture and stored inside the app.
-- **Notifications.** Reminders are scheduled on your phone. No server sends them.
+- **Notifications.** Reminders are scheduled on your phone. No server sends them. To skip a reminder you no longer need (for example, the walk reminder on a day you already reached your step goal), the app checks your numbers on the phone itself.
+
+## Maps
+
+Saved routes are shown on a map. The map pictures (tiles) are downloaded from:
+
+- **OpenFreeMap** (openfreemap.org), for the normal map, and
+- **MapTiler** (maptiler.com), only when you switch to the satellite view, the 3D view or the route replay.
+
+To send the right pictures, these services receive the map area being shown, plus what every website sees: your IP address and the app's name. They never receive your health data, your nickname or your recorded route itself. Without an internet connection the app draws the route without a map.
 
 ## The optional backup (Sync)
 
