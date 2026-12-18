@@ -9,4 +9,4 @@ A free app for walking more, drinking enough water and reaching a healthy weight
 - [Privacy policy](privacy.html)
 - [Delete your data](delete-data.html)
 
-Contact: CONTACT_EMAIL
+Contact: niteshconnect35@gmail.com

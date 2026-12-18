@@ -29,7 +29,7 @@ Your backup now belongs to the new phone. Use **Delete my data** there. On the o
 
 Uninstalling the app removes everything stored on the phone.
 
-A backup made with Sync is linked to an anonymous ID only: it holds no name, email or phone number, so nobody, including us, can connect it to you. If you still want us to look for it, write to CONTACT_EMAIL with the date you last synced and your player's nickname. We will delete it if we can identify it.
+A backup made with Sync is linked to an anonymous ID only: it holds no name, email or phone number, so nobody, including us, can connect it to you. If you still want us to look for it, write to niteshconnect35@gmail.com with the date you last synced and your player's nickname. We will delete it if we can identify it.
 
 ## Data in Apple Health or Health Connect
 

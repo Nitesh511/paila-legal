@@ -90,4 +90,4 @@ If this policy changes, the new version will be posted on this page with a new d
 
 ## Contact
 
-CONTACT_EMAIL
+niteshconnect35@gmail.com
