@@ -1,14 +1,14 @@
 ---
-title: Delete your data – Healthy
+title: Delete your data – Paila
 ---
 
 # Delete your data
 
-Healthy has no accounts to close. All your data can be deleted inside the app.
+Paila has no accounts to close. All your data can be deleted inside the app.
 
 ## In the app (recommended)
 
-1. Open **Healthy**.
+1. Open **Paila**.
 2. Go to **Profile**, then **Your data**.
 3. Tap **Delete my data**, then confirm.
 
@@ -33,4 +33,4 @@ A backup made with Sync is linked to an anonymous ID only: it holds no name, ema
 
 ## Data in Apple Health or Health Connect
 
-Healthy only reads steps from these apps and does not store anything in them. Data there is managed in the Health or Health Connect app.
+Paila only reads steps from these apps and does not store anything in them. Data there is managed in the Health or Health Connect app.

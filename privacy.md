@@ -1,12 +1,12 @@
 ---
-title: Privacy policy – Healthy
+title: Privacy policy – Paila
 ---
 
 # Privacy policy
 
 *Last updated: 18 December 2026*
 
-Healthy is a free app for steps, walks and other workouts, water, food calories and weight. It has no sign-up and no login, and it shows no ads. This page explains what the app keeps and where.
+Paila is a free app for steps, walks and other workouts, water, food calories and weight. It has no sign-up and no login, and it shows no ads. This page explains what the app keeps and where.
 
 ## The short version
 
@@ -60,6 +60,15 @@ When you tap **Sync now** in Profile:
 
 If you never tap Sync, nothing is uploaded.
 
+## The optional leaderboard
+
+The leaderboard (Progress → Leaderboard) is **off until you join it**. Joining backs up your data first (as with Sync now). After that, other players who also joined can see:
+
+- your player name and built-in avatar (never your own photo);
+- your totals on each board: steps, distance walked and run, active minutes, and weight lost **as a percentage only** – never your weight.
+
+Nothing else is shown: no routes, places, times, age, height, food or water. You can **leave at any time** (Leaderboard → Leave the leaderboard); you are removed from every board at once. Deleting your data or moving to a new phone also removes you.
+
 ## Crash reports and usage statistics
 
 - **Crash reports (Sentry, sentry.io).** If the app crashes or hits an error, a report can be sent so the problem can be fixed. It contains:
@@ -85,6 +94,7 @@ You can do all of this in the app, with no request needed:
 - **Export** all of it as JSON or CSV: Profile → Your data → Export.
 - **Delete** all of it: Profile → Your data → Delete my data. This removes the data on the phone and, if you used Sync, the backup.
 - **Stop** crash reports or usage statistics in Profile → Settings.
+- **Leave** the leaderboard: Progress → Leaderboard → Leave the leaderboard.
 
 Depending on where you live, privacy laws give you further rights, such as the GDPR in the EU and the DPDP Act in India. To use them, contact us at the address below.
 
@@ -92,11 +102,11 @@ See also: [how to delete your data](delete-data.html).
 
 ## Children
 
-Healthy is not meant for children under 13. The setup does not accept ages under 13.
+Paila is not meant for children under 13. The setup does not accept ages under 13.
 
 ## Health disclaimer
 
-Healthy is a wellness app, not a medical device. Its numbers and plans are estimates and not medical advice. If you are pregnant, under 18, have a BMI under 18.5 or over 40, or have a medical condition, talk to a doctor before changing your diet or exercise.
+Paila is a wellness app, not a medical device. Its numbers and plans are estimates and not medical advice. If you are pregnant, under 18, have a BMI under 18.5 or over 40, or have a medical condition, talk to a doctor before changing your diet or exercise.
 
 ## Changes
 
