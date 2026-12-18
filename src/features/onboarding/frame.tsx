@@ -10,6 +10,8 @@ import { Button, PressableScale, Text } from '@/components/ui';
 import { motion } from '@/theme/tokens';
 import { usePalette } from '@/theme/use-palette';
 
+import { track } from '@/lib/telemetry';
+
 import { nextHref, QUESTION_COUNT, stepIndex, type StepKey } from './steps';
 
 const StyledSafeAreaView = withUniwind(SafeAreaView);
@@ -37,6 +39,8 @@ export function OnboardingFrame({ step, title, subtitle, children, canContinue =
   useEffect(() => {
     progress.set(withSpring((i + 1) / QUESTION_COUNT, motion.spring));
   }, [i, progress]);
+
+  useEffect(() => track('onboarding_step', { step }), [step]); // funnel in PostHog (PDF 12)
 
   const bar = useAnimatedStyle(() => ({ width: `${progress.get() * 100}%` }));
 

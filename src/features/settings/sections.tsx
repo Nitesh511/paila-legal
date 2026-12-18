@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import {
   BellIcon,
   CloudArrowUpIcon,
+  DeviceMobileIcon,
   DownloadSimpleIcon,
   FootprintsIcon,
   GearSixIcon,
@@ -19,12 +20,14 @@ import { shareCsvExport, shareJsonExport, type CsvKind } from '@/features/data/e
 import { StepSourceRow } from '@/features/home/step-source-row';
 import { ageFrom, startEditPlan } from '@/features/onboarding/edit';
 import { openNotificationSettings, setReminder, useReminders, type PermissionResult } from '@/features/reminders/reminders';
-import type { Goal, Profile } from '@/lib/db';
+import { countUnsynced, getSyncValue, useDbVersion, type Goal, type Profile } from '@/lib/db';
 import { haptics, useFeedbackSettings } from '@/lib/feedback';
+import { syncConfigured, syncNow, useSync } from '@/lib/sync';
+import { crashReportsAvailable, usageStatsAvailable, useTelemetry } from '@/lib/telemetry';
 import { fmtHeight, fmtWater, fmtWeight, useUnit } from '@/lib/units';
 import { usePalette } from '@/theme/use-palette';
 
-import { UnitToggle } from './units';
+import { loadUnitsFromProfile, UnitToggle } from './units';
 
 function Section({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
@@ -96,6 +99,7 @@ export function StepsSection({ stepsToday }: { stepsToday: number }) {
 export function SettingsSection() {
   const c = usePalette();
   const { soundOn, hapticsOn, setSoundOn, setHapticsOn } = useFeedbackSettings();
+  const { crashReports, usageStats } = useTelemetry();
   return (
     <Section icon={<GearSixIcon color={c.primary} size={22} weight="duotone" />} title="Settings">
       <View className="gap-2">
@@ -104,6 +108,12 @@ export function SettingsSection() {
       </View>
       <SwitchRow label="Sounds" hint="Small sounds on taps and goals" value={soundOn} onChange={setSoundOn} />
       <SwitchRow label="Vibration" hint="Haptic feedback" value={hapticsOn} onChange={setHapticsOn} />
+      {crashReportsAvailable && (
+        <SwitchRow label="Send crash reports" hint="What broke, so it can be fixed. Never your health data." value={crashReports} onChange={(v) => useTelemetry.setState({ crashReports: v })} />
+      )}
+      {usageStatsAvailable && (
+        <SwitchRow label="Share anonymous usage" hint="Which screens are used, to make the app better. No health data, no name." value={usageStats} onChange={(v) => useTelemetry.setState({ usageStats: v })} />
+      )}
     </Section>
   );
 }
@@ -188,11 +198,85 @@ export function RemindersSection() {
 
 /* ---------- sync (Step 15) ---------- */
 
+function timeAgo(ms: number) {
+  const min = Math.round((Date.now() - ms) / 60_000);
+  if (min < 1) return 'just now';
+  if (min < 60) return `${min} min ago`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `${h} h ago`;
+  const d = Math.round(h / 24);
+  return d === 1 ? 'yesterday' : `${d} days ago`;
+}
+
 export function SyncSection() {
+  'use no memo'; // reads SQLite during render (unsynced count, last sync)
+  useDbVersion();
   const c = usePalette();
+  const { syncing, error } = useSync();
+  const [done, setDone] = useState<string | null>(null);
+
+  if (!syncConfigured) {
+    return (
+      <Section icon={<CloudArrowUpIcon color={c.primary} size={22} weight="duotone" />} title="Backup and sync">
+        <Text tone="muted">Everything is saved on this phone. Backup is not set up in this version of the app.</Text>
+      </Section>
+    );
+  }
+
+  const movedAt = Number(getSyncValue('moved_at')) || null;
+  if (movedAt) {
+    return (
+      <Section icon={<CloudArrowUpIcon color={c.primary} size={22} weight="duotone" />} title="Backup and sync">
+        <Text tone="muted">
+          Your player moved to another phone on {new Date(movedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}. This phone no longer backs up; its data stays here until you
+          delete it below.
+        </Text>
+      </Section>
+    );
+  }
+
+  const last = Number(getSyncValue('last_synced_at')) || null;
+  const unsynced = Object.values(countUnsynced()).reduce((a, b) => a + b, 0);
+
+  async function sync() {
+    setDone(null);
+    try {
+      const r = await syncNow();
+      loadUnitsFromProfile(); // a pulled profile may carry another unit choice
+      haptics.success();
+      setDone(r.pulled ? `Backed up. ${r.pulled} ${r.pulled === 1 ? 'change' : 'changes'} downloaded.` : 'Everything is backed up.');
+    } catch {
+      haptics.warning(); // message comes from useSync().error
+    }
+  }
+
   return (
     <Section icon={<CloudArrowUpIcon color={c.primary} size={22} weight="duotone" />} title="Backup and sync">
-      <Text tone="muted">Everything is saved on this phone. A Sync now button to back up and move to a new phone is coming soon.</Text>
+      <View className="gap-1">
+        <Text variant="bodyStrong">{last ? `Last synced ${timeAgo(last)}` : 'Not backed up yet'}</Text>
+        <Text tone="muted">
+          {unsynced === 0 && last ? 'Everything is backed up.' : `${unsynced} ${unsynced === 1 ? 'change' : 'changes'} only on this phone.`}
+        </Text>
+      </View>
+      {!last && (
+        <Text variant="caption" tone="muted">
+          Sync copies your data to a private backup, so it is safe if you lose this phone. No account, email or password: only this app can open it.
+        </Text>
+      )}
+      {error && !syncing ? (
+        <View className="flex-row gap-3 rounded-2xl bg-surface-2 p-3">
+          <WarningCircleIcon color={c.warning} size={20} weight="duotone" />
+          <Text variant="caption" tone="muted" className="flex-1">
+            {error}
+          </Text>
+        </View>
+      ) : done && !syncing ? (
+        <Text variant="caption" tone="success">
+          {done}
+        </Text>
+      ) : null}
+      <Button label={syncing ? 'Syncing…' : 'Sync now'} icon={<CloudArrowUpIcon color={c.onPrimary} size={20} weight="bold" />} loading={syncing} onPress={sync} fullWidth />
+      <Button label="Move to a new phone" variant="secondary" icon={<DeviceMobileIcon color={c.primary} size={20} />} disabled={syncing} onPress={() => router.push('/transfer/send')} fullWidth />
     </Section>
   );
 }

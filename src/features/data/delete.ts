@@ -8,6 +8,7 @@ import { discardWalk } from '@/features/tracking/walk';
 import { wipeLocalData } from '@/lib/db';
 import { useFeedbackSettings } from '@/lib/feedback';
 import { deleteRemoteAccount } from '@/lib/sync';
+import { DEFAULT_TELEMETRY, track, useTelemetry } from '@/lib/telemetry';
 import { useUnits } from '@/lib/units';
 
 /**
@@ -23,6 +24,7 @@ import { useUnits } from '@/lib/units';
  */
 export async function deleteAllMyData() {
   await deleteRemoteAccount();
+  track('data_deleted');
   await cancelAllReminders();
   discardWalk();
   disconnectSteps();
@@ -48,6 +50,7 @@ export async function deleteAllMyData() {
   useReminders.setState(DEFAULT_REMINDERS);
   useUnits.setState({ units: 'metric' });
   useFeedbackSettings.setState({ soundOn: true, hapticsOn: true });
+  useTelemetry.setState({ ...DEFAULT_TELEMETRY }); // also stops usage stats and forgets their id
   useOnboarding.getState().reset();
   useSteps.setState({ mode: 'phone', connected: false, lastReadAt: null, problem: null, busy: false });
   // A reschedule started by the store resets above (or by a data change just before) may still be

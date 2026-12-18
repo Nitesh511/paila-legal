@@ -17,6 +17,7 @@ import { Avatar, RING } from '@/components/avatar/avatar';
 import { Button, Card, Chip, PressableScale, Screen, Text } from '@/components/ui';
 import { createProfile, getProfile, updateProfile } from '@/lib/db';
 import { haptics, playSound } from '@/lib/feedback';
+import { syncConfigured } from '@/lib/sync';
 import {
   avatarIdFor,
   AVATARS_PER_THEME,
@@ -133,7 +134,9 @@ export default function WelcomeScreen() {
     const p = getProfile();
     if (p) {
       if (p.avatarUri && p.avatarUri !== photoUri) deleteProfilePhoto(p.avatarUri);
-      updateProfile(p.id, { username, nameTheme: theme, avatarId, avatarUri: photoUri });
+      // A new or removed photo: forget the cloud copy, so the next Sync uploads the new one
+      const photoChanged = (p.avatarUri ?? null) !== photoUri;
+      updateProfile(p.id, { username, nameTheme: theme, avatarId, avatarUri: photoUri, ...(photoChanged ? { avatarPath: null } : {}) });
     } else {
       createProfile({ username, nameTheme: theme, avatarId, avatarUri: photoUri });
     }
@@ -190,6 +193,9 @@ export default function WelcomeScreen() {
         <Text variant="caption" tone="muted" className="text-center">
           Your data stays on this phone. You can change your player any time in Profile.
         </Text>
+        {!editing && syncConfigured && (
+          <Button label="Moving from another phone?" variant="ghost" fullWidth onPress={() => router.push('/transfer/receive')} />
+        )}
       </Animated.View>
 
       <AvatarPicker

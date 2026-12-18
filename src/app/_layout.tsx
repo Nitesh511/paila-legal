@@ -12,12 +12,16 @@ import { Text } from '@/components/ui';
 import { useDatabaseMigrations } from '@/lib/db';
 import { initNotifications } from '@/features/reminders/reminders';
 import { initSounds } from '@/lib/feedback';
+import { initTelemetry, useScreenTracking, withCrashReports } from '@/lib/telemetry';
 import { palette } from '@/theme/tokens';
 import { fontFiles } from '@/theme/typography';
 
 SplashScreen.preventAutoHideAsync();
+initTelemetry(); // crash reports as early as possible (no-op without a DSN)
 
-export default function RootLayout() {
+export default withCrashReports(RootLayout);
+
+function RootLayout() {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const c = palette[scheme];
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
@@ -26,6 +30,7 @@ export default function RootLayout() {
     colors: { ...base.colors, background: c.background, card: c.surface, text: c.text, border: c.border, primary: c.primary },
   };
 
+  useScreenTracking();
   const [fontsLoaded, fontError] = useFonts(fontFiles);
   const migrations = useDatabaseMigrations();
   const fontsReady = fontsLoaded || !!fontError; // on a font error, fall back to system fonts rather than block
@@ -64,6 +69,8 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="design" options={{ presentation: 'modal' }} />
           <Stack.Screen name="dev-db" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="transfer/send" />
+          <Stack.Screen name="transfer/receive" />
         </Stack>
       </ThemeProvider>
     </GestureHandlerRootView>

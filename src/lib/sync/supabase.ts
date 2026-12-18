@@ -18,7 +18,7 @@ const KEY = process.env.EXPO_PUBLIC_SUPABASE_KEY ?? '';
 /** True when this build has a Supabase project to sync with. */
 export const syncConfigured = URL.length > 0 && KEY.length > 0;
 
-export type SyncErrorCode = 'not-configured' | 'needs-new-build' | 'offline' | 'sign-in' | 'server';
+export type SyncErrorCode = 'not-configured' | 'needs-new-build' | 'offline' | 'sign-in' | 'server' | 'moved';
 
 export class SyncError extends Error {
   constructor(
@@ -36,11 +36,16 @@ function isNetworkError(e: unknown) {
   return /network|fetch|timed? ?out|offline|internet/i.test(msg);
 }
 
-function fail(e: unknown, code: SyncErrorCode, fallback: string): never {
-  if (e instanceof SyncError) throw e;
-  if (isNetworkError(e)) throw new SyncError('offline', 'No internet connection. Try again when you are online.');
+/** Any error (fetch, Supabase, ours) as a SyncError with a message fit to show. */
+export function asSyncError(e: unknown, code: SyncErrorCode = 'server', fallback = 'Sync failed. Please try again.'): SyncError {
+  if (e instanceof SyncError) return e;
+  if (isNetworkError(e)) return new SyncError('offline', 'No internet connection. Try again when you are online.');
   const msg = e && typeof e === 'object' && 'message' in e ? String((e as { message: unknown }).message) : '';
-  throw new SyncError(code, msg || fallback);
+  return new SyncError(code, msg || fallback);
+}
+
+function fail(e: unknown, code: SyncErrorCode, fallback: string): never {
+  throw asSyncError(e, code, fallback);
 }
 
 let client: SupabaseClient | null = null;
@@ -80,6 +85,7 @@ export async function getSupabase(): Promise<SupabaseClient> {
  * its session is gone, the new user starts empty, so every row is marked to be pushed again.
  */
 export async function ensureSignedIn(): Promise<string> {
+  if (getSyncValue('moved_at')) throw new SyncError('moved', 'Your player moved to another phone. This phone no longer backs up.');
   const sb = await getSupabase();
   const known = getSyncValue('supabase_user_id');
   try {
@@ -133,6 +139,7 @@ export async function pullChanges(since?: string | null): Promise<PullResult> {
  */
 export async function deleteRemoteAccount(): Promise<void> {
   if (!getSyncValue('supabase_user_id')) return; // never synced: nothing in the cloud
+  if (getSyncValue('moved_at')) return; // the backup belongs to the new phone now
   const sb = await getSupabase();
   try {
     const { data, error } = await sb.auth.getSession();

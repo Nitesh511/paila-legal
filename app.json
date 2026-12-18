@@ -54,7 +54,7 @@
         "expo-image-picker",
         {
           "photosPermission": "Healthy uses your photos only if you choose one as your profile picture.",
-          "cameraPermission": "Healthy uses the camera only if you take a profile picture.",
+          "cameraPermission": "Healthy uses the camera to take a profile picture or to scan a move-to-new-phone code.",
           "microphonePermission": false
         }
       ],
@@ -90,7 +90,18 @@
           "color": "#0FA88F"
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "@sentry/react-native",
+      "expo-localization",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Healthy uses the camera to take a profile picture or to scan a move-to-new-phone code.",
+          "recordAudioAndroid": false,
+          "microphonePermission": false,
+          "barcodeScannerEnabled": true
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

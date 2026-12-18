@@ -3,6 +3,7 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
 import { activities, activityPoints, calorieLogs, dailySteps, db, goals, profiles, waterLogs, weightLogs } from '@/lib/db';
+import { track } from '@/lib/telemetry';
 import { dayKey } from '@/lib/time';
 
 /**
@@ -105,9 +106,11 @@ async function share(name: string, text: string, mimeType: string, UTI: string) 
 }
 
 export async function shareJsonExport() {
+  track('data_exported', { kind: 'json' });
   await share(`healthy-export-${dayKey()}.json`, JSON.stringify(buildExportJson(), null, 2), 'application/json', 'public.json');
 }
 
 export async function shareCsvExport(kind: CsvKind) {
+  track('data_exported', { kind });
   await share(`healthy-${kind}-${dayKey()}.csv`, buildCsv(kind), 'text/csv', 'public.comma-separated-values-text');
 }

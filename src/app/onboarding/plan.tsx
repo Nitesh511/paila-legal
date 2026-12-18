@@ -11,6 +11,7 @@ import { buildPlan, type BmiCategory, type Plan } from '@/features/plan/engine';
 import { addWeight, getProfile, recentWeights, saveGoal, updateProfile } from '@/lib/db';
 import { fmtGlass, fmtWater, fmtWeight, useUnit, useUnits } from '@/lib/units';
 import { haptics, playSound } from '@/lib/feedback';
+import { track } from '@/lib/telemetry';
 import { dayKey } from '@/lib/time';
 import { usePalette } from '@/theme/use-palette';
 
@@ -179,6 +180,7 @@ function savePlan(d: ReturnType<typeof useOnboarding.getState>, plan: Plan, toda
   // Editing the plan later (Profile) must not add a duplicate weigh-in
   const latest = recentWeights(1)[0];
   if (!latest || Math.abs(latest.weightKg - d.weightKg) >= 0.05) addWeight(d.weightKg);
+  track(p.onboardedAt ? 'plan_edited' : 'onboarding_done');
   d.reset();
   haptics.success();
   if (p.onboardedAt) {

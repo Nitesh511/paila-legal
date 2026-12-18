@@ -24,6 +24,7 @@ export const profiles = sqliteTable('profiles', {
   nameTheme: text('name_theme', { enum: ['football', 'anime', 'classic'] }).notNull(),
   avatarId: text('avatar_id'), // bundled avatar, e.g. 'anime_07'
   avatarUri: text('avatar_uri'), // own photo (local file)
+  avatarPath: text('avatar_path'), // own photo in the cloud ('<supabase user id>/<file>.jpg'), set by sync
   sex: text('sex', { enum: ['male', 'female', 'other'] }),
   birthDate: text('birth_date'),
   heightCm: real('height_cm'),

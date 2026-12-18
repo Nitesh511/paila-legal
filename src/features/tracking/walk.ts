@@ -4,6 +4,7 @@ import { create } from 'zustand';
 
 import { WalkTracker, type WalkStatus } from '../../../modules/walk-tracker';
 import { getActiveGoal, newId, recentWeights, saveActivity } from '@/lib/db';
+import { track as trackEvent } from '@/lib/telemetry';
 import { distanceUnit, fmtDistance, paceUnit, toPace, useUnits } from '@/lib/units';
 
 import { addFix, bbox, emptyTrack, encodePolyline, formatPace, paceSecPerKm, simplify, type Track } from './geo';
@@ -208,6 +209,7 @@ export function saveWalk(): string | null {
   );
   WalkTracker?.clear();
   useWalk.setState(initial);
+  trackEvent('walk_saved');
   return st.walkId;
 }
 

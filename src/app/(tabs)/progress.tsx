@@ -3,10 +3,11 @@ import { View } from 'react-native';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 
 import { Screen, Text } from '@/components/ui';
+import { BadgesCard } from '@/features/badges/badge-views';
 import { refreshSteps } from '@/features/health/step-sync';
 import { StepsCard, StreakCard, SummaryTiles, WeightProgressCard } from '@/features/progress/cards';
 import { lastDays, streaks } from '@/features/progress/stats';
-import { getActiveGoal, stepsBetween, useDbVersion, weightsSince } from '@/lib/db';
+import { getActiveGoal, listAchievements, stepsBetween, useDbVersion, weightsSince } from '@/lib/db';
 import { dayRange } from '@/lib/time';
 import { useToday } from '@/lib/use-today';
 
@@ -64,6 +65,9 @@ export default function ProgressScreen() {
       </Animated.View>
       <Animated.View entering={enter(4)}>
         <StreakCard steps={steps} goal={stepGoal} today={today} current={st.current} />
+      </Animated.View>
+      <Animated.View entering={enter(5)}>
+        <BadgesCard earned={listAchievements()} />
       </Animated.View>
       <View className="h-2" />
     </Screen>

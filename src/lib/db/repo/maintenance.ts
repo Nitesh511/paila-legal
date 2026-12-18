@@ -34,8 +34,12 @@ export function markAllDirty() {
   });
 }
 
-/** Device-only sync bookkeeping (PDF 6.1): 'supabase_user_id', 'last_pulled_at', 'last_synced_at'. */
-export type SyncKey = 'supabase_user_id' | 'last_pulled_at' | 'last_synced_at';
+/**
+ * Device-only sync bookkeeping (PDF 6.1): 'supabase_user_id', 'last_pulled_at', 'last_synced_at';
+ * move to a new phone: 'transfer_pending' (a code was made here), 'moved_at' (this phone's player
+ * moved away; it no longer syncs).
+ */
+export type SyncKey = 'supabase_user_id' | 'last_pulled_at' | 'last_synced_at' | 'transfer_pending' | 'moved_at';
 
 export function getSyncValue(key: SyncKey): string | null {
   return db.select().from(s.syncState).where(eq(s.syncState.key, key)).get()?.value ?? null;
