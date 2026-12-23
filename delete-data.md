@@ -14,8 +14,8 @@ Paila has no accounts to close. All your data can be deleted inside the app.
 
 This deletes immediately:
 
-- **In the backup, if you ever used Sync or joined the leaderboard:** the anonymous backup account and everything in it, including your photo and your place on the leaderboard. This happens first.
-- **On your phone:** your player, plan, steps, activities and routes, water, food and weight logs, badges, settings, reminders and photos.
+- **In the backup, if you ever used Sync, joined the leaderboard or used the AI coach:** the anonymous account and everything in it, including your photo, your place on the leaderboard, your AI request counts and any AI answers you reported. This happens first.
+- **On your phone:** your player, plan, steps, activities and routes, water, food and weight logs, badges, settings, reminders, photos, and your AI coach chat and insights.
 
 If you are offline, the app stops before deleting anything, because it cannot remove the backup yet. Try again when you are online.
 

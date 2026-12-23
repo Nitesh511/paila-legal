@@ -4,14 +4,14 @@ title: Privacy policy – Paila
 
 # Privacy policy
 
-*Effective: 18 December 2026*
+*Effective: 23 December 2026*
 
 Paila ("the app", "we") is a free app for steps, walks and other workouts, water, food calories and weight. It has no sign-up and no login, and it shows no ads. This page explains what the app keeps, where it goes and what you can do about it.
 
 ## The short version
 
 - **Your data is stored on your phone.** The app works fully offline.
-- **Your health data leaves your phone only if you tap "Sync now" or join the leaderboard.** Both are off until you choose them.
+- **Your health data leaves your phone only if you tap "Sync now", join the leaderboard or use the AI coach.** All three are off until you choose them.
 - **Only two other things are sent, and neither contains health data:** crash reports (you can turn them off) and requests for map pictures.
 - **No account, no ads, nothing sold.** Your data is never used for advertising.
 - **You can export or delete all of it at any time, inside the app.**
@@ -65,6 +65,28 @@ The numbers come from your own phone, so they are self-reported.
 
 **Leaving.** Leaderboard → Leave the leaderboard removes you from every board at once. Deleting your data or moving to a new phone also removes you.
 
+## AI coach (optional)
+
+The AI coach answers your questions in the **Coach** chat, writes **weekly insights** on the Progress tab and estimates the calories in a **meal photo** in Add food. It is powered by Claude, an AI made by Anthropic. The first time you use it, the app tells you what will be sent and asks you to agree. Nothing is sent before that, and after that only when you ask (send a question, tap *Get my insights* or take a meal photo). You can turn the AI coach off in **Profile → Settings**.
+
+**What is sent when you ask:**
+
+- your question and the earlier messages of the chat (up to 20), or your meal photo (made smaller first) and an optional note;
+- a text summary of your data from the app: for each of the last 14 days (28 for insights) your steps, water, food calories, calories burned and active minutes; your workouts (type, date, time taken, distance and calories); today's food log (time, meal, calories and the names of foods); your weight, weight trend and BMI; your plan and daily targets; your age, sex, height, activity level and units; and today's date and time.
+
+**Not sent:** your username, your profile photo, GPS routes or places.
+
+**How it travels:** from the app to our server (a Supabase Edge Function, which checks your anonymous account and counts how many requests you made today), then to Anthropic, which writes the answer and sends it back. Anthropic processes this data for us as a service provider and, under its commercial terms, does not use it to train its AI. Anthropic may keep requests for a limited time to keep its service safe; see Anthropic's privacy policy.
+
+**What is kept:**
+
+- On your phone: the chat (until you clear it in the Coach screen or delete your data) and your latest weekly insights.
+- On our server: only the number of AI requests per day, not their content, until you delete your data.
+- Meal photos are not kept. The app deletes its copy as soon as the photo is sent.
+- If you tap **Report** on an answer, the text of that answer and the reason you chose are kept so we can review it, until you delete your data.
+
+AI answers can be wrong. They are general wellness information, not medical advice.
+
 ## Crash reports and usage statistics
 
 - **Crash reports (Sentry).** If the app crashes or hits an error, a report is sent so the problem can be fixed. It holds the error, where it happened, the phone model, system version, app version and a random install id. It never holds your username, photo, routes or health values. We turned on Sentry's setting that stops it storing IP addresses. Reports are kept for up to 90 days. They are **on by default**; turn them off in **Profile → Settings**.
@@ -90,12 +112,12 @@ To send the right pictures, these services receive your device's IP address and 
 
   The app never asks for location "all the time" and does not use location at any other time. Timed workouts do not use location.
 - **Notifications:** for reminders and the step counter notification. Reminders are scheduled on your phone; no server sends them.
-- **Camera and photos:** only when you take or pick a profile photo, or scan a move code. The photo is shrunk to a small picture stored inside the app.
+- **Camera and photos:** only when you take or pick a profile photo, scan a move code, or take or pick a meal photo for the AI coach. A profile photo is shrunk to a small picture stored inside the app. A meal photo is sent once for the calorie estimate and not kept.
 - **Apple Health (iPhone, optional):** if you choose, the app reads your step count from Apple Health instead of counting itself. It only reads steps and never writes anything. This happens on the phone; Apple Health data is not sent to us except as part of your daily step totals if you use Sync.
 
 ## Legal bases (EU, UK and similar laws)
 
-- **Your explicit consent** (GDPR Article 9(2)(a)) for uploading health data when you tap Sync now or join the leaderboard. You can withdraw it at any time by deleting your data or leaving the leaderboard.
+- **Your explicit consent** (GDPR Article 9(2)(a)) for uploading health data when you tap Sync now, join the leaderboard or use the AI coach. You can withdraw it at any time by deleting your data, leaving the leaderboard or turning the AI coach off.
 - **Our legitimate interest** in fixing bugs, for crash reports. You can object by turning them off.
 - **Your consent** for usage statistics.
 - Data that stays only on your phone is under your control, not ours.
@@ -104,7 +126,8 @@ To send the right pictures, these services receive your device's IP address and 
 
 | Provider | What for | Data it receives | Where |
 |---|---|---|---|
-| Supabase Inc. | Optional backup, move to a new phone, leaderboard | Your synced data under an anonymous account | USA (servers on Amazon Web Services) |
+| Supabase Inc. | Optional backup, move to a new phone, leaderboard, AI coach (passes requests on and counts them) | Your synced data under an anonymous account; AI requests on their way to Anthropic | USA (servers on Amazon Web Services) |
+| Anthropic PBC | AI coach: chat answers, weekly insights, meal photo calories (only when you use them) | Your question or meal photo and the data summary described above | USA |
 | Sentry (Functional Software Inc.) | Crash reports | Error details, phone model, app version, random id | USA |
 | PostHog | Usage statistics (opt-in) | Event names, random id | EU |
 | OpenFreeMap | Map pictures | IP address, map area shown | Free public service (openfreemap.org) |
@@ -120,14 +143,14 @@ Some providers are in the USA. Where the law needs it, transfers rely on the pro
 ## How long data is kept
 
 - **On your phone:** until you delete it or uninstall the app.
-- **Backup and leaderboard:** until you delete it. "Delete my data" removes it at once; server backups may keep a copy for up to 30 days before it is gone for good.
+- **Backup, leaderboard and AI request counts:** until you delete it. "Delete my data" removes it at once; server backups may keep a copy for up to 30 days before it is gone for good.
 - **Crash reports:** up to 90 days. **Usage statistics:** up to 12 months.
 
 ## Your rights
 
 - **See and export** your data: Profile → Your data → Export (JSON or CSV).
 - **Delete** your data: Profile → Your data → Delete my data. This deletes the backup first, then everything on the phone. Lost your phone? Email us ([how](delete-data.html)).
-- **Withdraw consent** at any time: leave the leaderboard, stop syncing and delete your data, or turn off statistics.
+- **Withdraw consent** at any time: leave the leaderboard, stop syncing and delete your data, turn the AI coach off, or turn off statistics.
 - **Object** to crash reports: turn them off in Profile → Settings.
 - **Correct** your data: edit it in the app.
 - **Complain** to a data protection regulator in your country.
@@ -139,9 +162,9 @@ Depending on where you live (for example the GDPR in the EU, UK GDPR, the DPDP A
 This section is our consumer health data privacy policy under the Washington My Health My Data Act, Nevada law and similar US state laws.
 
 - **What we collect:** steps, workouts and routes, weight, height, sex, birth date, water and calories, and the targets worked out from them.
-- **Why:** to show your progress and plan on your phone and, only if you choose, to back it up, move it to a new phone and show your totals on the leaderboard.
+- **Why:** to show your progress and plan on your phone and, only if you choose, to back it up, move it to a new phone, show your totals on the leaderboard and get answers from the AI coach.
 - **Where it comes from:** from you and your phone's sensors (and Apple Health if you choose).
-- **Shared with:** our processors Supabase (only if you sync or join the leaderboard), and other leaderboard players who see your username and totals (only if you join). No one else.
+- **Shared with:** our processors Supabase (only if you sync, join the leaderboard or use the AI coach) and Anthropic (only when you use the AI coach), and other leaderboard players who see your username and totals (only if you join). No one else.
 - **Never sold.** We do not sell consumer health data and do not use it for ads.
 - **Your rights:** see, export and delete it in the app, or email us. We answer within 30 days, and you may appeal a refusal by replying to our answer.
 
